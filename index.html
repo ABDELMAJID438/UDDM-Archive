@@ -343,6 +343,16 @@
       color:var(--muted);
     }
 
+    .view-count {
+      margin-top:10px;
+      padding:8px 10px;
+      border-radius:8px;
+      background:#ff7a0015;
+      color:var(--accent);
+      font-size:.75rem;
+      font-weight:700;
+    }
+
     .empty {
       text-align:center;
       padding:42px 16px;
@@ -713,6 +723,8 @@ import {
   onSnapshot,
   query,
   orderBy,
+  where,
+  getCountFromServer,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -799,6 +811,7 @@ function updateStats() {
     docs.filter(d => d.type === "cours").length;
 }
 
+// AFFICHAGE DES DOCUMENTS ET DES COMPTEURS
 async function render() {
   const version = ++renderVersion;
 
@@ -828,7 +841,9 @@ async function render() {
 
   const cards = await Promise.all(filtered.map(async d => {
     let correction = null;
+    let views = null;
 
+    // Récupérer le corrigé
     try {
       const correctionSnap = await getDoc(doc(db, "corriges", d.id));
 
@@ -838,6 +853,22 @@ async function render() {
     } catch (error) {
       if (isAdmin()) {
         console.error("Lecture du corrigé :", error);
+      }
+    }
+
+    // Récupérer le nombre d'ouvertures uniquement pour l'administrateur
+    if (isAdmin()) {
+      try {
+        const viewsQuery = query(
+          collection(db, "statistiques"),
+          where("resourceId", "==", d.id)
+        );
+
+        const viewsResult = await getCountFromServer(viewsQuery);
+        views = viewsResult.data().count;
+
+      } catch (error) {
+        console.error("Lecture des statistiques :", error);
       }
     }
 
@@ -905,6 +936,14 @@ async function render() {
       </details>
     ` : "";
 
+    const adminViews = isAdmin() ? `
+      <div class="view-count">
+        👁️ ${views === null
+          ? "Statistiques indisponibles"
+          : `${views} ouverture${views > 1 ? "s" : ""}`}
+      </div>
+    ` : "";
+
     return `
       <article class="doc-card">
         <div class="doc-top">
@@ -935,6 +974,7 @@ async function render() {
         <div class="doc-actions">
           ${url
             ? `<a href="${url}"
+                 data-open-pdf="${id}"
                  target="_blank"
                  rel="noopener noreferrer"
                  class="btn btn-primary">Ouvrir le PDF</a>
@@ -943,6 +983,8 @@ async function render() {
                  type="button">Copier</button>`
             : '<span class="doc-sub">Lien du document invalide</span>'}
         </div>
+
+        ${adminViews}
 
         ${correctionButton ? `
           <div class="doc-actions" style="margin-top:8px">
@@ -959,6 +1001,7 @@ async function render() {
 
   docList.innerHTML = cards.join("");
 
+  // COPIER LE LIEN
   docList.querySelectorAll("[data-copy]").forEach(button => {
     button.addEventListener("click", async () => {
       try {
@@ -970,6 +1013,7 @@ async function render() {
     });
   });
 
+  // SUPPRIMER UN DOCUMENT
   docList.querySelectorAll("[data-del]").forEach(button => {
     button.addEventListener("click", async () => {
       if (!isAdmin()) {
@@ -1003,6 +1047,38 @@ async function render() {
     });
   });
 }
+
+// COMPTER LES OUVERTURES DES PDF PRINCIPAUX
+// Le compteur est enregistré dans la collection "statistiques".
+docList.addEventListener("click", async event => {
+  const link = event.target.closest("[data-open-pdf]");
+
+  if (!link) return;
+
+  event.preventDefault();
+
+  const resourceId = link.dataset.openPdf;
+  const pdfUrl = link.href;
+
+  // Ouvrir immédiatement un onglet pour éviter le blocage des fenêtres
+  const newWindow = window.open("about:blank", "_blank");
+
+  try {
+    await addDoc(collection(db, "statistiques"), {
+      resourceId: resourceId,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Enregistrement de l'ouverture :", error);
+  }
+
+  // Ouvrir le PDF après l'enregistrement de l'ouverture
+  if (newWindow && !newWindow.closed) {
+    newWindow.location.href = pdfUrl;
+  } else {
+    window.location.href = pdfUrl;
+  }
+});
 
 // GESTION DES CORRIGÉS
 docList.addEventListener("click", async event => {
