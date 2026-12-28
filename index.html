@@ -353,6 +353,21 @@
       font-weight:700;
     }
 
+    .sub-document {
+      margin-top:12px;
+      padding:11px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:var(--surface);
+    }
+
+    .sub-document-title {
+      color:var(--accent);
+      font-size:.75rem;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+
     .empty {
       text-align:center;
       padding:42px 16px;
@@ -612,7 +627,7 @@
     <form id="addForm">
       <div class="field">
         <label for="fTitle">Titre du document</label>
-        <input type="text" id="fTitle" maxlength="150" placeholder="Ex : Examen d'Algèbre Linéaire" required>
+        <input type="text" id="fTitle" maxlength="150" placeholder="Ex : Biologie végétale" required>
       </div>
 
       <div class="field-row">
@@ -652,7 +667,7 @@
 
       <div class="field">
         <label for="fSub">Filière / Précision</label>
-        <input type="text" id="fSub" maxlength="120" placeholder="Ex : Génie Civil, session normale" required>
+        <input type="text" id="fSub" maxlength="120" placeholder="Ex : Agronomie" required>
       </div>
 
       <div class="field">
@@ -660,10 +675,25 @@
         <input type="url" id="fUrl" placeholder="https://..." required>
       </div>
 
-      <div class="field">
-        <label for="fCorrigeUrl">Lien du corrigé PDF (facultatif)</label>
-        <input type="url" id="fCorrigeUrl" placeholder="https://...">
-        <small>Le corrigé restera privé jusqu'à sa publication.</small>
+      <div id="examFields">
+        <div class="field">
+          <label for="fCorrigeUrl">Lien du corrigé de l'examen (facultatif)</label>
+          <input type="url" id="fCorrigeUrl" placeholder="https://...">
+          <small>Le corrigé restera privé jusqu'à sa publication.</small>
+        </div>
+      </div>
+
+      <div id="tdFields" style="display:none">
+        <div class="field">
+          <label for="fTdUrl">Lien du TD en PDF (facultatif)</label>
+          <input type="url" id="fTdUrl" placeholder="https://...">
+        </div>
+
+        <div class="field">
+          <label for="fTdCorrigeUrl">Lien du corrigé du TD (facultatif)</label>
+          <input type="url" id="fTdCorrigeUrl" placeholder="https://...">
+          <small>Le corrigé du TD restera privé jusqu'à sa publication.</small>
+        </div>
       </div>
 
       <div class="doc-actions">
@@ -749,7 +779,6 @@ const ADMIN_UID = "JVb0B8xnqHbTbYRjgGRkXnNFpTH2";
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-
 const colRef = collection(db, "ressources");
 
 const $ = id => document.getElementById(id);
@@ -811,7 +840,21 @@ function updateStats() {
     docs.filter(d => d.type === "cours").length;
 }
 
-// AFFICHAGE DES DOCUMENTS ET DES COMPTEURS
+// CHAMPS DU FORMULAIRE SELON LE TYPE
+function updatePublicationFields() {
+  const type = $("fType").value;
+
+  $("tdFields").style.display =
+    type === "cours" ? "block" : "none";
+
+  $("examFields").style.display =
+    type === "examen" ? "block" : "none";
+}
+
+$("fType").addEventListener("change", updatePublicationFields);
+updatePublicationFields();
+
+// AFFICHAGE DES DOCUMENTS
 async function render() {
   const version = ++renderVersion;
 
@@ -843,7 +886,6 @@ async function render() {
     let correction = null;
     let views = null;
 
-    // Récupérer le corrigé
     try {
       const correctionSnap = await getDoc(doc(db, "corriges", d.id));
 
@@ -851,12 +893,9 @@ async function render() {
         correction = correctionSnap.data();
       }
     } catch (error) {
-      if (isAdmin()) {
-        console.error("Lecture du corrigé :", error);
-      }
+      if (isAdmin()) console.error("Lecture du corrigé :", error);
     }
 
-    // Récupérer le nombre d'ouvertures uniquement pour l'administrateur
     if (isAdmin()) {
       try {
         const viewsQuery = query(
@@ -879,24 +918,41 @@ async function render() {
     const sub = escapeHTML(d.sub || "");
     const id = escapeHTML(d.id);
 
-    const url = validPdfUrl(d.url)
-      ? escapeHTML(d.url)
+    const url = validPdfUrl(d.url) ? escapeHTML(d.url) : "";
+    const tdUrl = d.type === "cours" && validPdfUrl(d.tdUrl)
+      ? escapeHTML(d.tdUrl)
       : "";
 
     const publishedCorrection =
       correction?.published === true &&
       validPdfUrl(correction?.url);
 
-    const correctionButton = publishedCorrection
+    const publishedTdCorrection =
+      correction?.tdPublished === true &&
+      validPdfUrl(correction?.tdUrl);
+
+    // CORRIGE EXAMEN
+    const correctionButton = d.type === "examen" && publishedCorrection
       ? `<a href="${escapeHTML(correction.url)}"
+           data-open-pdf="${id}"
            target="_blank"
            rel="noopener noreferrer"
            class="btn btn-secondary">Consulter le corrigé</a>`
       : "";
 
-    const adminCorrection = isAdmin() ? `
+    // CORRIGE TD
+    const tdCorrectionButton = publishedTdCorrection
+      ? `<a href="${escapeHTML(correction.tdUrl)}"
+           data-open-pdf="${id}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-secondary">Corrigé du TD</a>`
+      : "";
+
+    // GESTION ADMIN DU CORRIGE EXAMEN
+    const adminCorrection = isAdmin() && d.type === "examen" ? `
       <details class="correction-panel">
-        <summary>Gérer le corrigé</summary>
+        <summary>Gérer le corrigé de l'examen</summary>
 
         <span class="correction-status">
           ${publishedCorrection
@@ -925,13 +981,52 @@ async function render() {
             Publier le corrigé
           </button>
 
-          ${correction?.url ? `
-            <button class="btn btn-secondary"
-              data-correction-action="hide"
-              data-id="${id}" type="button">
-              Masquer
-            </button>
-          ` : ""}
+          <button class="btn btn-secondary"
+            data-correction-action="hide"
+            data-id="${id}" type="button">
+            Masquer
+          </button>
+        </div>
+      </details>
+    ` : "";
+
+    // GESTION ADMIN DU CORRIGE TD
+    const adminTdCorrection = isAdmin() && d.type === "cours" && tdUrl ? `
+      <details class="correction-panel">
+        <summary>Gérer le corrigé du TD</summary>
+
+        <span class="correction-status">
+          ${publishedTdCorrection
+            ? "Corrigé du TD publié."
+            : correction?.tdUrl
+              ? "Corrigé du TD enregistré en privé."
+              : "Aucun corrigé du TD enregistré."}
+        </span>
+
+        <input
+          type="url"
+          data-td-correction-url="${id}"
+          value="${escapeHTML(correction?.tdUrl || "")}"
+          placeholder="Lien du corrigé du TD">
+
+        <div class="correction-actions">
+          <button class="btn btn-secondary"
+            data-td-action="save"
+            data-id="${id}" type="button">
+            Enregistrer en privé
+          </button>
+
+          <button class="btn btn-primary"
+            data-td-action="publish"
+            data-id="${id}" type="button">
+            Publier le corrigé
+          </button>
+
+          <button class="btn btn-secondary"
+            data-td-action="hide"
+            data-id="${id}" type="button">
+            Masquer
+          </button>
         </div>
       </details>
     ` : "";
@@ -940,7 +1035,26 @@ async function render() {
       <div class="view-count">
         👁️ ${views === null
           ? "Statistiques indisponibles"
-          : `${views} ouverture${views > 1 ? "s" : ""}`}
+          : `${views} ouverture(s)`}
+      </div>
+    ` : "";
+
+    // BLOC TD
+    const tdSection = tdUrl ? `
+      <div class="sub-document">
+        <div class="sub-document-title">TRAVAUX DIRIGÉS (TD)</div>
+
+        <div class="doc-actions">
+          <a href="${tdUrl}"
+             data-open-pdf="${id}"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn btn-primary">
+            Ouvrir le TD
+          </a>
+
+          ${tdCorrectionButton}
+        </div>
       </div>
     ` : "";
 
@@ -954,7 +1068,7 @@ async function render() {
               ${d.type === "examen" ? "EXAMEN" : "COURS"}
             </span>
 
-            ${publishedCorrection
+            ${publishedCorrection || publishedTdCorrection
               ? '<span class="badge badge-corrige">Corrigé publié ✓</span>'
               : ""}
           </div>
@@ -984,6 +1098,8 @@ async function render() {
             : '<span class="doc-sub">Lien du document invalide</span>'}
         </div>
 
+        ${tdSection}
+
         ${adminViews}
 
         ${correctionButton ? `
@@ -993,6 +1109,7 @@ async function render() {
         ` : ""}
 
         ${adminCorrection}
+        ${adminTdCorrection}
       </article>
     `;
   }));
@@ -1001,7 +1118,7 @@ async function render() {
 
   docList.innerHTML = cards.join("");
 
-  // COPIER LE LIEN
+  // COPIER LES LIENS
   docList.querySelectorAll("[data-copy]").forEach(button => {
     button.addEventListener("click", async () => {
       try {
@@ -1021,7 +1138,7 @@ async function render() {
         return;
       }
 
-      if (!confirm("Supprimer définitivement ce document et son corrigé ?")) {
+      if (!confirm("Supprimer définitivement ce document et ses corrigés ?")) {
         return;
       }
 
@@ -1035,7 +1152,7 @@ async function render() {
         try {
           await deleteDoc(doc(db, "corriges", id));
         } catch (error) {
-          console.error("Suppression du corrigé :", error);
+          console.error("Suppression des corrigés :", error);
         }
 
         showToast("Document supprimé.");
@@ -1048,11 +1165,9 @@ async function render() {
   });
 }
 
-// COMPTER LES OUVERTURES DES PDF PRINCIPAUX
-// Le compteur est enregistré dans la collection "statistiques".
+// COMPTER LES OUVERTURES DES PDF
 docList.addEventListener("click", async event => {
   const link = event.target.closest("[data-open-pdf]");
-
   if (!link) return;
 
   event.preventDefault();
@@ -1060,19 +1175,17 @@ docList.addEventListener("click", async event => {
   const resourceId = link.dataset.openPdf;
   const pdfUrl = link.href;
 
-  // Ouvrir immédiatement un onglet pour éviter le blocage des fenêtres
   const newWindow = window.open("about:blank", "_blank");
 
   try {
     await addDoc(collection(db, "statistiques"), {
-      resourceId: resourceId,
+      resourceId,
       createdAt: serverTimestamp()
     });
   } catch (error) {
     console.error("Enregistrement de l'ouverture :", error);
   }
 
-  // Ouvrir le PDF après l'enregistrement de l'ouverture
   if (newWindow && !newWindow.closed) {
     newWindow.location.href = pdfUrl;
   } else {
@@ -1080,10 +1193,9 @@ docList.addEventListener("click", async event => {
   }
 });
 
-// GESTION DES CORRIGÉS
+// GESTION DES CORRIGES D'EXAMEN
 docList.addEventListener("click", async event => {
   const button = event.target.closest("[data-correction-action]");
-
   if (!button) return;
 
   if (!isAdmin()) {
@@ -1099,15 +1211,7 @@ docList.addEventListener("click", async event => {
   button.disabled = true;
 
   try {
-    const existing = await getDoc(correctionRef);
-    const previous = existing.exists() ? existing.data() : {};
-
     if (action === "hide") {
-      if (!previous.url) {
-        showToast("Aucun corrigé enregistré.");
-        return;
-      }
-
       await setDoc(correctionRef, {
         published:false,
         updatedAt:serverTimestamp(),
@@ -1119,7 +1223,7 @@ docList.addEventListener("click", async event => {
       const url = input.value.trim();
 
       if (!validPdfUrl(url)) {
-        showToast("Entre un lien PDF HTTPS valide.");
+        showToast("Entre un lien PDF valide.");
         return;
       }
 
@@ -1142,6 +1246,64 @@ docList.addEventListener("click", async event => {
   } catch (error) {
     console.error("Gestion du corrigé :", error);
     showToast("Opération refusée. Vérifie les règles Firestore.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// GESTION DES CORRIGES DE TD
+docList.addEventListener("click", async event => {
+  const button = event.target.closest("[data-td-action]");
+  if (!button) return;
+
+  if (!isAdmin()) {
+    showToast("Action réservée à l'administrateur.");
+    return;
+  }
+
+  const id = button.dataset.id;
+  const action = button.dataset.tdAction;
+  const input = docList.querySelector(`[data-td-correction-url="${id}"]`);
+  const ref = doc(db, "corriges", id);
+
+  button.disabled = true;
+
+  try {
+    if (action === "hide") {
+      await setDoc(ref, {
+        tdPublished:false,
+        updatedAt:serverTimestamp(),
+        updatedBy:currentUser.uid
+      }, { merge:true });
+
+      showToast("Corrigé du TD masqué.");
+    } else {
+      const url = input.value.trim();
+
+      if (!validPdfUrl(url)) {
+        showToast("Lien du corrigé du TD invalide.");
+        return;
+      }
+
+      await setDoc(ref, {
+        tdUrl:url,
+        tdPublished:action === "publish",
+        updatedAt:serverTimestamp(),
+        updatedBy:currentUser.uid
+      }, { merge:true });
+
+      showToast(
+        action === "publish"
+          ? "Corrigé du TD publié !"
+          : "Corrigé du TD enregistré en privé."
+      );
+    }
+
+    await render();
+
+  } catch (error) {
+    console.error("Gestion du corrigé TD :", error);
+    showToast("Erreur de gestion du corrigé TD.");
   } finally {
     button.disabled = false;
   }
@@ -1222,7 +1384,7 @@ $("closeAddX").addEventListener("click", () => closeModal(addModal));
   });
 });
 
-// CONNEXION
+// CONNEXION ADMINISTRATEUR
 $("authForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -1284,7 +1446,10 @@ $("addForm").addEventListener("submit", async event => {
   const title = $("fTitle").value.trim();
   const sub = $("fSub").value.trim();
   const url = $("fUrl").value.trim();
+  const type = $("fType").value;
   const correctionUrl = $("fCorrigeUrl").value.trim();
+  const tdUrl = $("fTdUrl").value.trim();
+  const tdCorrigeUrl = $("fTdCorrigeUrl").value.trim();
   const year = Number($("fYear").value);
 
   const submit = $("publishSubmit");
@@ -1294,8 +1459,23 @@ $("addForm").addEventListener("submit", async event => {
     return;
   }
 
-  if (correctionUrl && !validPdfUrl(correctionUrl)) {
+  if (type === "examen" && correctionUrl && !validPdfUrl(correctionUrl)) {
     showToast("Le lien du corrigé est invalide.");
+    return;
+  }
+
+  if (type === "cours" && tdUrl && !validPdfUrl(tdUrl)) {
+    showToast("Le lien du TD est invalide.");
+    return;
+  }
+
+  if (type === "cours" && tdCorrigeUrl && !validPdfUrl(tdCorrigeUrl)) {
+    showToast("Le lien du corrigé du TD est invalide.");
+    return;
+  }
+
+  if (type === "cours" && tdCorrigeUrl && !tdUrl) {
+    showToast("Ajoute d'abord le PDF du TD.");
     return;
   }
 
@@ -1310,34 +1490,44 @@ $("addForm").addEventListener("submit", async event => {
   try {
     const newResource = await addDoc(colRef, {
       title,
-      type:$("fType").value,
+      type,
       fac:$("fFac").value,
       level:$("fLevel").value,
       year,
       sub,
       url,
+      tdUrl: type === "cours" ? tdUrl : "",
       createdAt:serverTimestamp(),
       createdBy:currentUser.uid
     });
 
-    if (correctionUrl) {
+    const correctionData = {};
+
+    if (type === "examen" && correctionUrl) {
+      correctionData.url = correctionUrl;
+      correctionData.published = false;
+    }
+
+    if (type === "cours" && tdCorrigeUrl) {
+      correctionData.tdUrl = tdCorrigeUrl;
+      correctionData.tdPublished = false;
+    }
+
+    if (Object.keys(correctionData).length > 0) {
       await setDoc(doc(db, "corriges", newResource.id), {
-        url:correctionUrl,
-        published:false,
+        ...correctionData,
         updatedAt:serverTimestamp(),
         updatedBy:currentUser.uid
-      });
+      }, { merge:true });
     }
 
     closeModal(addModal);
     event.target.reset();
-    $("fYear").value = new Date().getFullYear();
 
-    showToast(
-      correctionUrl
-        ? "Document publié ! Corrigé enregistré en privé."
-        : "Document publié sur UDDM Archive !"
-    );
+    $("fYear").value = new Date().getFullYear();
+    updatePublicationFields();
+
+    showToast("Document publié sur UDDM Archive !");
 
   } catch (error) {
     console.error("Publication :", error);
