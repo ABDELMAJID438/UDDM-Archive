@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "uddm-archive-v5";
+const CACHE_NAME = "uddm-archive-v6";
 
 const CORE_ASSETS = [
   "./",
@@ -7,16 +6,14 @@ const CORE_ASSETS = [
   "./manifest.webmanifest"
 ];
 
-// Installation
+// INSTALLATION
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
-      // Les fichiers essentiels sont mis en cache.
       await cache.addAll(CORE_ASSETS);
 
-      // Les icônes et la bannière sont facultatives.
       const optionalAssets = [
         "./icon-192.png",
         "./icon-512.png",
@@ -42,7 +39,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activation et nettoyage des anciens caches UDDM
+// ACTIVATION ET NETTOYAGE
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
@@ -63,7 +60,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Gestion des requêtes
+// GESTION DES REQUÊTES
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -71,10 +68,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Ne pas intercepter les services externes comme Firebase.
+  // Ne pas intercepter Firebase ou les services externes.
   if (url.origin !== self.location.origin) return;
 
-  // Navigation : réseau d'abord, cache en secours.
+  // PAGE PRINCIPALE : réseau prioritaire.
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
@@ -90,12 +87,15 @@ self.addEventListener("fetch", (event) => {
         } catch (error) {
           return (
             await caches.match("./index.html")
-          ) || new Response("Connexion indisponible.", {
-            status: 503,
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8"
+          ) || new Response(
+            "Connexion indisponible.",
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "text/plain; charset=utf-8"
+              }
             }
-          });
+          );
         }
       })()
     );
@@ -103,7 +103,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Fichiers locaux : cache d'abord, réseau ensuite.
+  // FICHIERS LOCAUX : cache prioritaire.
   event.respondWith(
     (async () => {
       const cached = await caches.match(request);
