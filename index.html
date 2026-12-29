@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,761 +8,156 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>UDDM Archive — Portail Académique</title>
-
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-
   <meta property="og:title" content="UDDM Archive — Portail Académique">
   <meta property="og:description" content="Cours et anciens examens de l'Université Dan Dicko Dankoulodo de Maradi.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://abdelmajid438.github.io/uddm-archive/og-banner.png">
   <meta name="twitter:card" content="summary_large_image">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <style>
-    :root {
-      --bg:#111;
-      --surface:#1b1b1b;
-      --card:#252525;
-      --accent:#ff7a00;
-      --text:#f5f5f5;
-      --muted:#9ca3af;
-      --border:#333;
-      --success:#10b981;
-      --danger:#ef4444;
-    }
-
-    * {
-      box-sizing:border-box;
-      margin:0;
-      padding:0;
-      font-family:Inter,system-ui,sans-serif;
-      -webkit-tap-highlight-color:transparent;
-    }
-
-    body {
-      background:var(--bg);
-      color:var(--text);
-      padding-bottom:100px;
-      line-height:1.45;
-    }
-
-    button,input,select { font:inherit; }
-    button { cursor:pointer; }
-
-    header {
-      background:rgba(17,17,17,.96);
-      backdrop-filter:blur(12px);
-      padding:14px 16px 12px;
-      border-bottom:1px solid var(--border);
-      position:sticky;
-      top:0;
-      z-index:30;
-    }
-
-    .brand-row {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:12px;
-      gap:8px;
-    }
-
-    .brand {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      min-width:0;
-    }
-
-    .logo-mark-img {
-      width:40px;
-      height:40px;
-      border-radius:9px;
-      object-fit:cover;
-      flex-shrink:0;
-    }
-
-    .brand-text h1 {
-      font-size:1.08rem;
-      font-weight:800;
-      line-height:1.1;
-    }
-
-    .brand-text h1 span { color:var(--accent); }
-    .brand-text p { font-size:.68rem;color:var(--muted); }
-
-    .header-actions {
-      display:flex;
-      align-items:center;
-      gap:6px;
-    }
-
-    .badge-univ,.auth-pill {
-      font-size:.7rem;
-      font-weight:600;
-      padding:5px 9px;
-      border-radius:20px;
-      white-space:nowrap;
-    }
-
-    .badge-univ {
-      background:#ff7a0020;
-      color:var(--accent);
-      border:1px solid #ff7a0055;
-    }
-
-    .auth-pill {
-      background:var(--surface);
-      color:var(--text);
-      border:1px solid var(--border);
-    }
-
-    .auth-pill.logged {
-      color:var(--success);
-      border-color:var(--success);
-    }
-
-    .search-row { display:flex;gap:8px; }
-    .search-wrap { position:relative;flex:1; }
-
-    .search-wrap svg {
-      position:absolute;
-      left:11px;
-      top:50%;
-      transform:translateY(-50%);
-      width:16px;
-      color:var(--muted);
-      pointer-events:none;
-    }
-
-    .search-box,.level-select {
-      background:var(--surface);
-      color:var(--text);
-      border:1px solid var(--border);
-      border-radius:10px;
-      outline:none;
-    }
-
-    .search-box {
-      width:100%;
-      padding:10px 12px 10px 35px;
-      font-size:.85rem;
-    }
-
-    .search-box:focus,.level-select:focus {
-      border-color:var(--accent);
-    }
-
-    .level-select {
-      padding:0 8px;
-      font-size:.8rem;
-      max-width:90px;
-    }
-
-    .stats-bar {
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:8px;
-      padding:12px 16px 4px;
-    }
-
-    .stat-card {
-      background:var(--surface);
-      border:1px solid var(--border);
-      border-radius:10px;
-      padding:9px;
-      text-align:center;
-    }
-
-    .stat-val { font-size:1.05rem;font-weight:700; }
-    .stat-val.accent { color:var(--accent); }
-    .stat-lbl { font-size:.65rem;color:var(--muted);text-transform:uppercase; }
-
-    .filters-wrap { padding:10px 16px 4px; }
-    .filters {
-      display:flex;
-      gap:8px;
-      overflow-x:auto;
-      scrollbar-width:none;
-    }
-
-    .filters::-webkit-scrollbar { display:none; }
-
-    .chip {
-      flex-shrink:0;
-      padding:7px 14px;
-      border-radius:20px;
-      background:var(--surface);
-      color:var(--muted);
-      border:1px solid var(--border);
-      font-size:.8rem;
-      font-weight:600;
-    }
-
-    .chip.active {
-      background:var(--accent);
-      color:#111;
-      border-color:var(--accent);
-    }
-
-    .section-head {
-      display:flex;
-      justify-content:space-between;
-      gap:8px;
-      padding:12px 16px 8px;
-      font-size:.75rem;
-      color:var(--muted);
-    }
-
-    .container {
-      padding:0 16px;
-      display:flex;
-      flex-direction:column;
-      gap:12px;
-    }
-
-    .doc-card {
-      background:var(--card);
-      border:1px solid var(--border);
-      border-radius:12px;
-      padding:14px;
-      overflow-wrap:anywhere;
-    }
-
-    .doc-top {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:9px;
-      gap:8px;
-    }
-
-    .badges {
-      display:flex;
-      flex-wrap:wrap;
-      gap:6px;
-      align-items:center;
-    }
-
-    .badge {
-      font-size:.66rem;
-      font-weight:700;
-      padding:3px 8px;
-      border-radius:6px;
-    }
-
-    .badge-fac {
-      background:var(--surface);
-      color:var(--text);
-      border:1px solid var(--border);
-    }
-
-    .badge-exam { background:#ff7a0020;color:var(--accent); }
-    .badge-cours { background:#38bdf820;color:#38bdf8; }
-    .badge-corrige { background:#10b98120;color:var(--success); }
-
-    .btn-del {
-      background:none;
-      border:0;
-      color:var(--muted);
-      padding:5px;
-      border-radius:6px;
-    }
-
-    .btn-del:hover { color:var(--danger); }
-    .doc-title { font-size:.98rem;font-weight:700;margin-bottom:4px; }
-    .doc-sub { font-size:.78rem;color:var(--muted);margin-bottom:12px; }
-    .doc-actions { display:flex;gap:8px;flex-wrap:wrap; }
-
-    .btn {
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      padding:9px 12px;
-      border-radius:8px;
-      text-decoration:none;
-      font-size:.8rem;
-      font-weight:600;
-      border:0;
-    }
-
-    .btn-primary {
-      flex:1;
-      background:var(--accent);
-      color:#111;
-    }
-
-    .btn-secondary {
-      background:var(--surface);
-      color:var(--text);
-      border:1px solid var(--border);
-    }
-
-    .correction-panel {
-      margin-top:12px;
-      padding:12px;
-      background:var(--surface);
-      border:1px solid var(--border);
-      border-radius:10px;
-    }
-
-    .correction-panel summary {
-      color:var(--accent);
-      font-size:.78rem;
-      font-weight:700;
-      cursor:pointer;
-    }
-
-    .correction-panel input {
-      width:100%;
-      margin:10px 0;
-      padding:10px;
-      border-radius:8px;
-      border:1px solid var(--border);
-      background:var(--bg);
-      color:var(--text);
-      font-size:.82rem;
-    }
-
-    .correction-actions {
-      display:flex;
-      flex-wrap:wrap;
-      gap:7px;
-    }
-
-    .correction-status {
-      display:block;
-      margin:8px 0;
-      font-size:.72rem;
-      color:var(--muted);
-    }
-
-    .view-count {
-      margin-top:10px;
-      padding:8px 10px;
-      border-radius:8px;
-      background:#ff7a0015;
-      color:var(--accent);
-      font-size:.75rem;
-      font-weight:700;
-    }
-
-    .sub-document {
-      margin-top:12px;
-      padding:11px;
-      border:1px solid var(--border);
-      border-radius:10px;
-      background:var(--surface);
-    }
-
-    .sub-document-title {
-      color:var(--accent);
-      font-size:.75rem;
-      font-weight:800;
-      margin-bottom:8px;
-    }
-
-    .empty {
-      text-align:center;
-      padding:42px 16px;
-      background:var(--surface);
-      border:1px dashed var(--border);
-      border-radius:12px;
-      color:var(--muted);
-      font-size:.85rem;
-    }
-
-    .empty strong {
-      display:block;
-      color:var(--text);
-      margin-bottom:5px;
-    }
-
-    .modal {
-      display:none;
-      position:fixed;
-      inset:0;
-      background:#000d;
-      backdrop-filter:blur(4px);
-      z-index:60;
-      align-items:center;
-      justify-content:center;
-      padding:16px;
-    }
-
-    .modal.open { display:flex; }
-
-    .modal-content {
-      background:var(--card);
-      width:100%;
-      max-width:440px;
-      border-radius:14px;
-      padding:20px;
-      border:1px solid var(--border);
-      max-height:90vh;
-      overflow-y:auto;
-    }
-
-    .modal-header {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:16px;
-    }
-
-    .modal-header h2 { font-size:1.02rem;color:var(--accent); }
-
-    .field-row {
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-    }
-
-    .field { margin-bottom:11px;min-width:0; }
-
-    .field label {
-      display:block;
-      font-size:.75rem;
-      font-weight:600;
-      color:var(--muted);
-      margin-bottom:5px;
-    }
-
-    .field input,.field select {
-      width:100%;
-      padding:10px;
-      border-radius:8px;
-      border:1px solid var(--border);
-      background:var(--bg);
-      color:var(--text);
-      font-size:.84rem;
-      outline:none;
-    }
-
-    .field input:focus,.field select:focus { border-color:var(--accent); }
-
-    .field small {
-      display:block;
-      color:var(--muted);
-      font-size:.7rem;
-      margin-top:5px;
-    }
-
-    .bottom-nav {
-      position:fixed;
-      bottom:0;
-      left:0;
-      right:0;
-      background:rgba(27,27,27,.97);
-      border-top:1px solid var(--border);
-      display:flex;
-      justify-content:space-around;
-      padding:8px 0 max(14px,env(safe-area-inset-bottom));
-      z-index:40;
-    }
-
-    .nav-btn {
-      background:none;
-      border:0;
-      color:var(--muted);
-      font-size:.7rem;
-      font-weight:600;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      gap:4px;
-      padding:4px 10px;
-    }
-
-    .nav-btn svg { width:20px;height:20px; }
-    .nav-btn.active { color:var(--accent); }
-
-    .toast {
-      position:fixed;
-      bottom:90px;
-      left:50%;
-      transform:translate(-50%,16px);
-      background:#f5f5f5;
-      color:#111;
-      padding:10px 16px;
-      border-radius:20px;
-      font-size:.78rem;
-      font-weight:600;
-      opacity:0;
-      pointer-events:none;
-      transition:.25s;
-      z-index:80;
-      max-width:90%;
-      text-align:center;
-    }
-
-    .toast.show {
-      opacity:1;
-      transform:translate(-50%,0);
-    }
-
-    button:disabled { opacity:.55;cursor:not-allowed; }
-
-    @media(max-width:360px) {
-      .brand-text p { display:none; }
-      .badge-univ { display:none; }
-      .field-row { grid-template-columns:1fr;gap:0; }
-    }
+    :root{--bg:#111;--surface:#1b1b1b;--card:#252525;--accent:#ff7a00;--text:#f5f5f5;--muted:#9ca3af;--border:#333;--success:#10b981;--danger:#ef4444}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:var(--bg);color:var(--text);padding-bottom:100px;line-height:1.45}
+    button,input,select{font:inherit}button{cursor:pointer}
+    header{background:rgba(17,17,17,.96);backdrop-filter:blur(12px);padding:14px 16px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+    .brand-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo-mark-img{width:40px;height:40px;border-radius:9px;object-fit:cover;flex-shrink:0}
+    .brand-text h1{font-size:1.08rem;font-weight:800;line-height:1.1}.brand-text h1 span{color:var(--accent)}.brand-text p{font-size:.68rem;color:var(--muted)}
+    .header-actions{display:flex;align-items:center;gap:6px}
+    .badge-univ,.auth-pill{font-size:.7rem;font-weight:600;padding:5px 9px;border-radius:20px;white-space:nowrap}
+    .badge-univ{background:#ff7a0020;color:var(--accent);border:1px solid #ff7a0055}
+    .auth-pill{background:var(--surface);color:var(--text);border:1px solid var(--border)}.auth-pill.logged{color:var(--success);border-color:var(--success)}
+    .search-row{display:flex;gap:8px}.search-wrap{position:relative;flex:1}
+    .search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;color:var(--muted);pointer-events:none}
+    .search-box,.level-select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;outline:none}
+    .search-box{width:100%;padding:10px 12px 10px 35px;font-size:.85rem}.search-box:focus,.level-select:focus{border-color:var(--accent)}
+    .level-select{padding:0 8px;font-size:.8rem;max-width:90px}
+    .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 4px}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center}
+    .stat-val{font-size:1.05rem;font-weight:700}.stat-val.accent{color:var(--accent)}.stat-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase}
+    .filters-wrap{padding:10px 16px 4px}.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+    .chip{flex-shrink:0;padding:7px 14px;border-radius:20px;background:var(--surface);color:var(--muted);border:1px solid var(--border);font-size:.8rem;font-weight:600}
+    .chip.active{background:var(--accent);color:#111;border-color:var(--accent)}
+    .section-head{display:flex;justify-content:space-between;gap:8px;padding:12px 16px 8px;font-size:.75rem;color:var(--muted)}
+    .container{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+    .doc-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;overflow-wrap:anywhere}
+    .doc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px}
+    .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .badge{font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:6px}
+    .badge-fac{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+    .badge-exam{background:#ff7a0020;color:var(--accent)}.badge-cours{background:#38bdf820;color:#38bdf8}.badge-corrige{background:#10b98120;color:var(--success)}
+    .btn-del{background:none;border:0;color:var(--muted);padding:5px;border-radius:6px}.btn-del:hover{color:var(--danger)}
+    .doc-title{font-size:.98rem;font-weight:700;margin-bottom:4px}.doc-sub{font-size:.78rem;color:var(--muted);margin-bottom:12px}
+    .doc-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-radius:8px;text-decoration:none;font-size:.8rem;font-weight:600;border:0}
+    .btn-primary{flex:1;background:var(--accent);color:#111}.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+    .correction-panel{margin-top:12px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+    .correction-panel summary{color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer}
+    .correction-panel input{width:100%;margin:10px 0;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.82rem}
+    .correction-actions{display:flex;flex-wrap:wrap;gap:7px}.correction-status{display:block;margin:8px 0;font-size:.72rem;color:var(--muted)}
+    .view-count{margin-top:10px;padding:8px 10px;border-radius:8px;background:#ff7a0015;color:var(--accent);font-size:.75rem;font-weight:700}
+    .sub-document{margin-top:12px;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+    .sub-document-title{color:var(--accent);font-size:.75rem;font-weight:800;margin-bottom:8px}
+    .empty{text-align:center;padding:42px 16px;background:var(--surface);border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:.85rem}
+    .empty strong{display:block;color:var(--text);margin-bottom:5px}
+    .modal{display:none;position:fixed;inset:0;background:#000d;backdrop-filter:blur(4px);z-index:60;align-items:center;justify-content:center;padding:16px}
+    .modal.open{display:flex}.modal-content{background:var(--card);width:100%;max-width:440px;border-radius:14px;padding:20px;border:1px solid var(--border);max-height:90vh;overflow-y:auto}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-header h2{font-size:1.02rem;color:var(--accent)}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:11px;min-width:0}
+    .field label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:5px}
+    .field input,.field select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.84rem;outline:none}
+    .field input:focus,.field select:focus{border-color:var(--accent)}.field small{display:block;color:var(--muted);font-size:.7rem;margin-top:5px}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(27,27,27,.97);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 max(14px,env(safe-area-inset-bottom));z-index:40}
+    .nav-btn{background:none;border:0;color:var(--muted);font-size:.7rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 10px}
+    .nav-btn svg{width:20px;height:20px}.nav-btn.active{color:var(--accent)}
+    .toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,16px);background:#f5f5f5;color:#111;padding:10px 16px;border-radius:20px;font-size:.78rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90%;text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}button:disabled{opacity:.55;cursor:not-allowed}
+    @media(max-width:360px){.brand-text p,.badge-univ{display:none}.field-row{grid-template-columns:1fr;gap:0}}
   </style>
 </head>
-
 <body>
-
 <header>
   <div class="brand-row">
     <div class="brand">
       <img src="./icon-192.png" alt="Logo UDDM Archive" class="logo-mark-img" width="40" height="40">
-      <div class="brand-text">
-        <h1>UDDM <span>Archive</span></h1>
-        <p>Université Dan Dicko Dankoulodo</p>
-      </div>
+      <div class="brand-text"><h1>UDDM <span>Archive</span></h1><p>Université Dan Dicko Dankoulodo</p></div>
     </div>
-
-    <div class="header-actions">
-      <span class="badge-univ">Maradi</span>
-      <button id="authBtn" class="auth-pill" type="button">Admin</button>
-    </div>
+    <div class="header-actions"><span class="badge-univ">Maradi</span><button id="authBtn" class="auth-pill" type="button">Admin</button></div>
   </div>
-
   <div class="search-row">
     <div class="search-wrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"/>
-        <path d="m21 21-4.3-4.3"/>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="search" id="searchInput" class="search-box" placeholder="Rechercher un cours, sujet, année..." autocomplete="off">
     </div>
-
     <select id="levelFilter" class="level-select" aria-label="Filtrer par niveau">
-      <option value="Tous">Tous</option>
-      <option>L1</option><option>L2</option><option>L3</option>
-      <option>DUT</option><option>M1</option><option>M2</option>
+      <option value="Tous">Tous</option><option>L1</option><option>L2</option><option>L3</option><option>DUT</option><option>M1</option><option>M2</option>
     </select>
   </div>
 </header>
-
 <section class="stats-bar">
-  <div class="stat-card">
-    <div class="stat-val accent" id="statTotal">0</div>
-    <div class="stat-lbl">Ressources</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-val" id="statExamens">0</div>
-    <div class="stat-lbl">Examens</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-val" id="statCours">0</div>
-    <div class="stat-lbl">Cours</div>
-  </div>
+  <div class="stat-card"><div class="stat-val accent" id="statTotal">0</div><div class="stat-lbl">Ressources</div></div>
+  <div class="stat-card"><div class="stat-val" id="statExamens">0</div><div class="stat-lbl">Examens</div></div>
+  <div class="stat-card"><div class="stat-val" id="statCours">0</div><div class="stat-lbl">Cours</div></div>
 </section>
+<div class="filters-wrap"><div class="filters" id="facultyFilters">
+  <button class="chip active" data-fac="Toutes">Toutes</button><button class="chip" data-fac="FST">FST</button><button class="chip" data-fac="POLYTECH">POLYTECH (IUT)</button><button class="chip" data-fac="FASE">FASE</button><button class="chip" data-fac="FSS">FSS</button>
+</div></div>
+<div class="section-head"><span id="resultsCount">Connexion à la base...</span><span>Synchronisation en direct</span></div>
+<main class="container" id="docList"><div class="empty"><strong>Chargement...</strong>Récupération des ressources.</div></main>
 
-<div class="filters-wrap">
-  <div class="filters" id="facultyFilters">
-    <button class="chip active" data-fac="Toutes">Toutes</button>
-    <button class="chip" data-fac="FST">FST</button>
-    <button class="chip" data-fac="POLYTECH">POLYTECH (IUT)</button>
-    <button class="chip" data-fac="FASE">FASE</button>
-    <button class="chip" data-fac="FSS">FSS</button>
-  </div>
-</div>
+<div class="modal" id="authModal"><div class="modal-content">
+  <div class="modal-header"><h2>Connexion Administrateur</h2><button type="button" class="btn-del" id="closeAuthX" aria-label="Fermer">✕</button></div>
+  <form id="authForm">
+    <div class="field"><label for="authEmail">Email administrateur</label><input type="email" id="authEmail" required autocomplete="username" placeholder="admin@uddm-archive.ne"></div>
+    <div class="field"><label for="authPass">Mot de passe</label><input type="password" id="authPass" required autocomplete="current-password"></div>
+    <div class="doc-actions"><button type="button" class="btn btn-secondary" id="closeAuth">Annuler</button><button type="submit" class="btn btn-primary" id="loginSubmit">Se connecter</button></div>
+  </form>
+</div></div>
 
-<div class="section-head">
-  <span id="resultsCount">Connexion à la base...</span>
-  <span>Synchronisation en direct</span>
-</div>
-
-<main class="container" id="docList">
-  <div class="empty">
-    <strong>Chargement...</strong>
-    Récupération des ressources.
-  </div>
-</main>
-
-<!-- CONNEXION ADMINISTRATEUR -->
-<div class="modal" id="authModal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h2>Connexion Administrateur</h2>
-      <button type="button" class="btn-del" id="closeAuthX" aria-label="Fermer">✕</button>
+<div class="modal" id="addModal"><div class="modal-content">
+  <div class="modal-header"><h2>Publier un document</h2><button type="button" class="btn-del" id="closeAddX" aria-label="Fermer">✕</button></div>
+  <form id="addForm">
+    <div class="field"><label for="fTitle">Titre du document</label><input type="text" id="fTitle" maxlength="150" placeholder="Ex : Biologie végétale" required></div>
+    <div class="field-row">
+      <div class="field"><label for="fType">Type</label><select id="fType"><option value="examen">Ancien Examen</option><option value="cours">Cours / Polycopié</option></select></div>
+      <div class="field"><label for="fFac">Faculté / École</label><select id="fFac"><option>FST</option><option>POLYTECH</option><option>FASE</option><option>FSS</option></select></div>
     </div>
-
-    <form id="authForm">
-      <div class="field">
-        <label for="authEmail">Email administrateur</label>
-        <input type="email" id="authEmail" required autocomplete="username" placeholder="admin@uddm-archive.ne">
-      </div>
-
-      <div class="field">
-        <label for="authPass">Mot de passe</label>
-        <input type="password" id="authPass" required autocomplete="current-password">
-      </div>
-
-      <div class="doc-actions">
-        <button type="button" class="btn btn-secondary" id="closeAuth">Annuler</button>
-        <button type="submit" class="btn btn-primary" id="loginSubmit">Se connecter</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- PUBLICATION -->
-<div class="modal" id="addModal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h2>Publier un document</h2>
-      <button type="button" class="btn-del" id="closeAddX" aria-label="Fermer">✕</button>
+    <div class="field-row">
+      <div class="field"><label for="fLevel">Niveau</label><select id="fLevel"><option>L1</option><option>L2</option><option>L3</option><option>DUT</option><option>M1</option><option>M2</option></select></div>
+      <div class="field"><label for="fYear">Année</label><input type="number" id="fYear" value="2026" min="2010" max="2035" required></div>
     </div>
-
-    <form id="addForm">
-      <div class="field">
-        <label for="fTitle">Titre du document</label>
-        <input type="text" id="fTitle" maxlength="150" placeholder="Ex : Biologie végétale" required>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="fType">Type</label>
-          <select id="fType">
-            <option value="examen">Ancien Examen</option>
-            <option value="cours">Cours / Polycopié</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="fFac">Faculté / École</label>
-          <select id="fFac">
-            <option>FST</option>
-            <option>POLYTECH</option>
-            <option>FASE</option>
-            <option>FSS</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="fLevel">Niveau</label>
-          <select id="fLevel">
-            <option>L1</option><option>L2</option><option>L3</option>
-            <option>DUT</option><option>M1</option><option>M2</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="fYear">Année</label>
-          <input type="number" id="fYear" value="2026" min="2010" max="2035" required>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="fSub">Filière / Précision</label>
-        <input type="text" id="fSub" maxlength="120" placeholder="Ex : Agronomie" required>
-      </div>
-
-      <div class="field">
-        <label for="fUrl">Lien du PDF principal</label>
-        <input type="url" id="fUrl" placeholder="https://..." required>
-      </div>
-
-      <div id="examFields">
-        <div class="field">
-          <label for="fCorrigeUrl">Lien du corrigé de l'examen (facultatif)</label>
-          <input type="url" id="fCorrigeUrl" placeholder="https://...">
-          <small>Le corrigé restera privé jusqu'à sa publication.</small>
-        </div>
-      </div>
-
-      <div id="tdFields" style="display:none">
-        <div class="field">
-          <label for="fTdUrl">Lien du TD en PDF (facultatif)</label>
-          <input type="url" id="fTdUrl" placeholder="https://...">
-        </div>
-
-        <div class="field">
-          <label for="fTdCorrigeUrl">Lien du corrigé du TD (facultatif)</label>
-          <input type="url" id="fTdCorrigeUrl" placeholder="https://...">
-          <small>Le corrigé du TD restera privé jusqu'à sa publication.</small>
-        </div>
-      </div>
-
-      <div class="doc-actions">
-        <button type="button" class="btn btn-secondary" id="closeAdd">Annuler</button>
-        <button type="submit" class="btn btn-primary" id="publishSubmit">Publier</button>
-      </div>
-    </form>
-  </div>
-</div>
+    <div class="field"><label for="fSub">Filière / Précision</label><input type="text" id="fSub" maxlength="120" placeholder="Ex : Agronomie" required></div>
+    <div class="field"><label for="fUrl">Lien du PDF principal</label><input type="url" id="fUrl" placeholder="https://..." required></div>
+    <div id="examFields"><div class="field"><label for="fCorrigeUrl">Lien du corrigé de l'examen (facultatif)</label><input type="url" id="fCorrigeUrl" placeholder="https://..."><small>Le corrigé restera privé jusqu'à sa publication.</small></div></div>
+    <div id="tdFields" style="display:none">
+      <div class="field"><label for="fTdUrl">Lien du TD en PDF (facultatif)</label><input type="url" id="fTdUrl" placeholder="https://..."></div>
+      <div class="field"><label for="fTdCorrigeUrl">Lien du corrigé du TD (facultatif)</label><input type="url" id="fTdCorrigeUrl" placeholder="https://..."><small>Le corrigé du TD restera privé jusqu'à sa publication.</small></div>
+    </div>
+    <div class="doc-actions"><button type="button" class="btn btn-secondary" id="closeAdd">Annuler</button><button type="submit" class="btn btn-primary" id="publishSubmit">Publier</button></div>
+  </form>
+</div></div>
 
 <nav class="bottom-nav" aria-label="Navigation principale">
-  <button class="nav-btn active" data-type="tous" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-    </svg>
-    <span>Tout</span>
-  </button>
-
-  <button class="nav-btn" data-type="cours" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-    </svg>
-    <span>Cours</span>
-  </button>
-
-  <button class="nav-btn" data-type="examen" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-      <path d="M14 2v6h6"/>
-    </svg>
-    <span>Examens</span>
-  </button>
-
-  <button class="nav-btn" id="openAddBtn" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="12" cy="12" r="10"/>
-      <path d="M12 8v8M8 12h8"/>
-    </svg>
-    <span>Ajouter</span>
-  </button>
+  <button class="nav-btn active" data-type="tous" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>Tout</span></button>
+  <button class="nav-btn" data-type="cours" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Cours</span></button>
+  <button class="nav-btn" data-type="examen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Examens</span></button>
+  <button class="nav-btn" id="openAddBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg><span>Ajouter</span></button>
 </nav>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  deleteDoc,
-  doc,
-  getDoc,
-  setDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  where,
-  getCountFromServer,
-  serverTimestamp
+  getFirestore, collection, addDoc, deleteDoc, doc, getDoc, setDoc,
+  updateDoc, onSnapshot, query, orderBy, where, getCountFromServer, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDBtYDZQ5HMoFll_T9FNKtxBw1v8pChyVU",
@@ -773,816 +167,398 @@ const firebaseConfig = {
   messagingSenderId: "364470798995",
   appId: "1:364470798995:web:9245674a717f85a57b5b66"
 };
-
 const ADMIN_UID = "JVb0B8xnqHbTbYRjgGRkXnNFpTH2";
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const colRef = collection(db, "ressources");
-
 const $ = id => document.getElementById(id);
+const docList = $("docList"), searchInput = $("searchInput"), levelFilter = $("levelFilter");
+const authBtn = $("authBtn"), authModal = $("authModal"), addModal = $("addModal"), toast = $("toast");
+let docs = [], currentUser = null, activeFac = "Toutes", activeType = "tous", activeLevel = "Tous";
+let toastTimer, renderVersion = 0;
 
-const docList = $("docList");
-const searchInput = $("searchInput");
-const levelFilter = $("levelFilter");
-const authBtn = $("authBtn");
-const authModal = $("authModal");
-const addModal = $("addModal");
-const toast = $("toast");
-
-let docs = [];
-let currentUser = null;
-let activeFac = "Toutes";
-let activeType = "tous";
-let activeLevel = "Tous";
-let toastTimer;
-let renderVersion = 0;
-
-function isAdmin() {
-  return Boolean(currentUser && currentUser.uid === ADMIN_UID);
+function isAdmin(){ return Boolean(currentUser && currentUser.uid === ADMIN_UID); }
+function showToast(message){
+  toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
 }
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2800);
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+function validPdfUrl(value){
+  try{ const u = new URL(value); return u.protocol === "https:" || u.protocol === "http:"; }
+  catch{ return false; }
 }
-
-function validPdfUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-function updateStats() {
+function updateStats(){
   $("statTotal").textContent = docs.length;
-  $("statExamens").textContent =
-    docs.filter(d => d.type === "examen").length;
-  $("statCours").textContent =
-    docs.filter(d => d.type === "cours").length;
+  $("statExamens").textContent = docs.filter(d => d.type === "examen").length;
+  $("statCours").textContent = docs.filter(d => d.type === "cours").length;
 }
-
-// CHAMPS DU FORMULAIRE SELON LE TYPE
-function updatePublicationFields() {
-  const type = $("fType").value;
-
-  $("tdFields").style.display =
-    type === "cours" ? "block" : "none";
-
-  $("examFields").style.display =
-    type === "examen" ? "block" : "none";
+function updatePublicationFields(){
+  const isCourse = $("fType").value === "cours";
+  $("tdFields").style.display = isCourse ? "block" : "none";
+  $("examFields").style.display = isCourse ? "none" : "block";
 }
-
 $("fType").addEventListener("change", updatePublicationFields);
 updatePublicationFields();
 
-// AFFICHAGE DES DOCUMENTS
-async function render() {
+async function readPrivateDoc(collectionName, id){
+  try{
+    const snap = await getDoc(doc(db, collectionName, id));
+    return snap.exists() ? snap.data() : null;
+  }catch(error){
+    if(isAdmin()) console.warn("Lecture " + collectionName + " :", error);
+    return null;
+  }
+}
+
+async function render(){
   const version = ++renderVersion;
-
   updateStats();
-
   const term = searchInput.value.trim().toLowerCase();
-
   const filtered = docs.filter(d => {
     const matchFac = activeFac === "Toutes" || d.fac === activeFac;
     const matchType = activeType === "tous" || d.type === activeType;
     const matchLevel = activeLevel === "Tous" || d.level === activeLevel;
-
-    const searchable =
-      `${d.title || ""} ${d.sub || ""} ${d.fac || ""} ${d.level || ""} ${d.year || ""}`.toLowerCase();
-
-    return matchFac && matchType && matchLevel && searchable.includes(term);
+    const text = `${d.title||""} ${d.sub||""} ${d.fac||""} ${d.level||""} ${d.year||""}`.toLowerCase();
+    return matchFac && matchType && matchLevel && text.includes(term);
   });
-
-  $("resultsCount").textContent =
-    `${filtered.length} document${filtered.length > 1 ? "s" : ""}`;
-
-  if (!filtered.length) {
-    docList.innerHTML =
-      '<div class="empty"><strong>Aucun document trouvé</strong>Modifie les filtres ou la recherche.</div>';
+  $("resultsCount").textContent = `${filtered.length} document${filtered.length > 1 ? "s" : ""}`;
+  if(!filtered.length){
+    docList.innerHTML = '<div class="empty"><strong>Aucun document trouvé</strong>Modifie les filtres ou la recherche.</div>';
     return;
   }
 
   const cards = await Promise.all(filtered.map(async d => {
-    let correction = null;
+    const examCorrection = d.type === "examen" ? await readPrivateDoc("corriges", d.id) : null;
+    const tdCorrection = d.type === "cours" ? await readPrivateDoc("td_corriges", d.id) : null;
     let views = null;
-
-    try {
-      const correctionSnap = await getDoc(doc(db, "corriges", d.id));
-
-      if (correctionSnap.exists()) {
-        correction = correctionSnap.data();
-      }
-    } catch (error) {
-      if (isAdmin()) console.error("Lecture du corrigé :", error);
+    if(isAdmin()){
+      try{
+        const q = query(collection(db,"statistiques"), where("resourceId","==",d.id));
+        views = (await getCountFromServer(q)).data().count;
+      }catch(error){ console.warn("Statistiques :", error); }
     }
 
-    if (isAdmin()) {
-      try {
-        const viewsQuery = query(
-          collection(db, "statistiques"),
-          where("resourceId", "==", d.id)
-        );
+    const id = escapeHTML(d.id), title = escapeHTML(d.title || "Document sans titre");
+    const fac = escapeHTML(d.fac || "Non précisée"), level = escapeHTML(d.level || "");
+    const year = escapeHTML(d.year || ""), sub = escapeHTML(d.sub || "");
+    const mainUrl = validPdfUrl(d.url) ? escapeHTML(d.url) : "";
+    const tdUrl = d.type === "cours" && validPdfUrl(d.tdUrl) ? escapeHTML(d.tdUrl) : "";
+    const examPublished = examCorrection?.published === true && validPdfUrl(examCorrection?.url);
+    const tdPublished = tdCorrection?.published === true && validPdfUrl(tdCorrection?.url);
 
-        const viewsResult = await getCountFromServer(viewsQuery);
-        views = viewsResult.data().count;
+    const examCorrectionButton = examPublished
+      ? `<a href="${escapeHTML(examCorrection.url)}" data-open-pdf="${id}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Consulter le corrigé</a>` : "";
+    const tdCorrectionButton = tdPublished
+      ? `<a href="${escapeHTML(tdCorrection.url)}" data-open-pdf="${id}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Corrigé du TD</a>` : "";
 
-      } catch (error) {
-        console.error("Lecture des statistiques :", error);
-      }
-    }
-
-    const title = escapeHTML(d.title || "Document sans titre");
-    const fac = escapeHTML(d.fac || "Non précisée");
-    const level = escapeHTML(d.level || "");
-    const year = escapeHTML(d.year || "");
-    const sub = escapeHTML(d.sub || "");
-    const id = escapeHTML(d.id);
-
-    const url = validPdfUrl(d.url) ? escapeHTML(d.url) : "";
-    const tdUrl = d.type === "cours" && validPdfUrl(d.tdUrl)
-      ? escapeHTML(d.tdUrl)
-      : "";
-
-    const publishedCorrection =
-      correction?.published === true &&
-      validPdfUrl(correction?.url);
-
-    const publishedTdCorrection =
-      correction?.tdPublished === true &&
-      validPdfUrl(correction?.tdUrl);
-
-    // CORRIGE EXAMEN
-    const correctionButton = d.type === "examen" && publishedCorrection
-      ? `<a href="${escapeHTML(correction.url)}"
-           data-open-pdf="${id}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="btn btn-secondary">Consulter le corrigé</a>`
-      : "";
-
-    // CORRIGE TD
-    const tdCorrectionButton = publishedTdCorrection
-      ? `<a href="${escapeHTML(correction.tdUrl)}"
-           data-open-pdf="${id}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="btn btn-secondary">Corrigé du TD</a>`
-      : "";
-
-    // GESTION ADMIN DU CORRIGE EXAMEN
-    const adminCorrection = isAdmin() && d.type === "examen" ? `
+    const adminExam = isAdmin() && d.type === "examen" ? `
       <details class="correction-panel">
         <summary>Gérer le corrigé de l'examen</summary>
-
-        <span class="correction-status">
-          ${publishedCorrection
-            ? "Corrigé actuellement publié."
-            : correction?.url
-              ? "Corrigé enregistré, mais non publié."
-              : "Aucun corrigé enregistré."}
-        </span>
-
-        <input
-          type="url"
-          data-correction-url="${id}"
-          value="${escapeHTML(correction?.url || "")}"
-          placeholder="Lien du corrigé PDF">
-
+        <span class="correction-status">${examPublished ? "Corrigé actuellement publié." : examCorrection?.url ? "Corrigé enregistré, mais non publié." : "Aucun corrigé enregistré."}</span>
+        <input type="url" data-exam-correction-url="${id}" value="${escapeHTML(examCorrection?.url || "")}" placeholder="Lien du corrigé PDF">
         <div class="correction-actions">
-          <button class="btn btn-secondary"
-            data-correction-action="save"
-            data-id="${id}" type="button">
-            Enregistrer en privé
-          </button>
-
-          <button class="btn btn-primary"
-            data-correction-action="publish"
-            data-id="${id}" type="button">
-            Publier le corrigé
-          </button>
-
-          <button class="btn btn-secondary"
-            data-correction-action="hide"
-            data-id="${id}" type="button">
-            Masquer
-          </button>
+          <button class="btn btn-secondary" data-exam-action="save" data-id="${id}" type="button">Enregistrer en privé</button>
+          <button class="btn btn-primary" data-exam-action="publish" data-id="${id}" type="button">Publier le corrigé</button>
+          <button class="btn btn-secondary" data-exam-action="hide" data-id="${id}" type="button">Masquer</button>
         </div>
-      </details>
-    ` : "";
+      </details>` : "";
 
-    // GESTION ADMIN DU CORRIGE TD
-    const adminTdCorrection = isAdmin() && d.type === "cours" && tdUrl ? `
+    // Ce panneau est volontairement affiché pour TOUS les cours de l'administrateur,
+    // même lorsque l'ancien cours ne possède encore aucun TD.
+    const adminTd = isAdmin() && d.type === "cours" ? `
       <details class="correction-panel">
-        <summary>Gérer le corrigé du TD</summary>
-
-        <span class="correction-status">
-          ${publishedTdCorrection
-            ? "Corrigé du TD publié."
-            : correction?.tdUrl
-              ? "Corrigé du TD enregistré en privé."
-              : "Aucun corrigé du TD enregistré."}
-        </span>
-
-        <input
-          type="url"
-          data-td-correction-url="${id}"
-          value="${escapeHTML(correction?.tdUrl || "")}"
-          placeholder="Lien du corrigé du TD">
-
+        <summary>Gérer le TD et son corrigé</summary>
+        <span class="correction-status">${tdUrl ? "Un TD est déjà associé à ce cours." : "Aucun TD associé. Tu peux en ajouter un ici."}</span>
+        <input type="url" data-td-link="${id}" value="${escapeHTML(d.tdUrl || "")}" placeholder="Lien du fichier PDF du TD">
         <div class="correction-actions">
-          <button class="btn btn-secondary"
-            data-td-action="save"
-            data-id="${id}" type="button">
-            Enregistrer en privé
-          </button>
-
-          <button class="btn btn-primary"
-            data-td-action="publish"
-            data-id="${id}" type="button">
-            Publier le corrigé
-          </button>
-
-          <button class="btn btn-secondary"
-            data-td-action="hide"
-            data-id="${id}" type="button">
-            Masquer
-          </button>
+          <button class="btn btn-secondary" data-td-link-action="save" data-id="${id}" type="button">Enregistrer le TD</button>
+          <button class="btn btn-secondary" data-td-link-action="remove" data-id="${id}" type="button">Retirer le TD</button>
         </div>
-      </details>
-    ` : "";
+        <span class="correction-status">${tdPublished ? "Corrigé du TD publié." : tdCorrection?.url ? "Corrigé du TD enregistré en privé." : "Aucun corrigé du TD enregistré."}</span>
+        <input type="url" data-td-correction-url="${id}" value="${escapeHTML(tdCorrection?.url || "")}" placeholder="Lien du corrigé du TD (PDF)">
+        <div class="correction-actions">
+          <button class="btn btn-secondary" data-td-action="save" data-id="${id}" type="button">Enregistrer le corrigé en privé</button>
+          <button class="btn btn-primary" data-td-action="publish" data-id="${id}" type="button">Publier le corrigé</button>
+          <button class="btn btn-secondary" data-td-action="hide" data-id="${id}" type="button">Masquer le corrigé</button>
+        </div>
+      </details>` : "";
 
-    const adminViews = isAdmin() ? `
-      <div class="view-count">
-        👁️ ${views === null
-          ? "Statistiques indisponibles"
-          : `${views} ouverture(s)`}
-      </div>
-    ` : "";
-
-    // BLOC TD
     const tdSection = tdUrl ? `
       <div class="sub-document">
         <div class="sub-document-title">TRAVAUX DIRIGÉS (TD)</div>
-
         <div class="doc-actions">
-          <a href="${tdUrl}"
-             data-open-pdf="${id}"
-             target="_blank"
-             rel="noopener noreferrer"
-             class="btn btn-primary">
-            Ouvrir le TD
-          </a>
-
+          <a href="${tdUrl}" data-open-pdf="${id}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ouvrir le TD</a>
           ${tdCorrectionButton}
         </div>
-      </div>
-    ` : "";
+      </div>` : "";
 
+    const adminViews = isAdmin() ? `<div class="view-count">👁️ ${views === null ? "Statistiques indisponibles" : `${views} ouverture(s)`}</div>` : "";
     return `
       <article class="doc-card">
         <div class="doc-top">
           <div class="badges">
             <span class="badge badge-fac">${fac}</span>
-
-            <span class="badge ${d.type === "examen" ? "badge-exam" : "badge-cours"}">
-              ${d.type === "examen" ? "EXAMEN" : "COURS"}
-            </span>
-
-            ${publishedCorrection || publishedTdCorrection
-              ? '<span class="badge badge-corrige">Corrigé publié ✓</span>'
-              : ""}
+            <span class="badge ${d.type === "examen" ? "badge-exam" : "badge-cours"}">${d.type === "examen" ? "EXAMEN" : "COURS"}</span>
+            ${examPublished || tdPublished ? '<span class="badge badge-corrige">Corrigé publié ✓</span>' : ""}
           </div>
-
-          ${isAdmin() ? `
-            <button class="btn-del"
-              data-del="${id}"
-              type="button"
-              title="Supprimer"
-              aria-label="Supprimer ce document">✕</button>
-          ` : ""}
+          ${isAdmin() ? `<button class="btn-del" data-del="${id}" type="button" title="Supprimer" aria-label="Supprimer ce document">✕</button>` : ""}
         </div>
-
         <div class="doc-title">${title}</div>
         <div class="doc-sub">${level} • ${year} • ${sub}</div>
-
         <div class="doc-actions">
-          ${url
-            ? `<a href="${url}"
-                 data-open-pdf="${id}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 class="btn btn-primary">Ouvrir le PDF</a>
-               <button class="btn btn-secondary"
-                 data-copy="${url}"
-                 type="button">Copier</button>`
-            : '<span class="doc-sub">Lien du document invalide</span>'}
+          ${mainUrl ? `<a href="${mainUrl}" data-open-pdf="${id}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ouvrir le PDF</a><button class="btn btn-secondary" data-copy="${mainUrl}" type="button">Copier</button>` : '<span class="doc-sub">Lien du document invalide</span>'}
         </div>
-
         ${tdSection}
-
-        ${adminViews}
-
-        ${correctionButton ? `
-          <div class="doc-actions" style="margin-top:8px">
-            ${correctionButton}
-          </div>
-        ` : ""}
-
-        ${adminCorrection}
-        ${adminTdCorrection}
-      </article>
-    `;
+        ${examCorrectionButton ? `<div class="doc-actions" style="margin-top:8px">${examCorrectionButton}</div>` : ""}
+        ${adminViews}${adminExam}${adminTd}
+      </article>`;
   }));
 
-  if (version !== renderVersion) return;
-
+  if(version !== renderVersion) return;
   docList.innerHTML = cards.join("");
-
-  // COPIER LES LIENS
-  docList.querySelectorAll("[data-copy]").forEach(button => {
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        showToast("Lien copié !");
-      } catch {
-        showToast("Copie impossible sur cet appareil.");
-      }
-    });
-  });
-
-  // SUPPRIMER UN DOCUMENT
-  docList.querySelectorAll("[data-del]").forEach(button => {
-    button.addEventListener("click", async () => {
-      if (!isAdmin()) {
-        showToast("Accès administrateur nécessaire.");
-        return;
-      }
-
-      if (!confirm("Supprimer définitivement ce document et ses corrigés ?")) {
-        return;
-      }
-
-      button.disabled = true;
-
-      try {
-        const id = button.dataset.del;
-
-        await deleteDoc(doc(db, "ressources", id));
-
-        try {
-          await deleteDoc(doc(db, "corriges", id));
-        } catch (error) {
-          console.error("Suppression des corrigés :", error);
-        }
-
-        showToast("Document supprimé.");
-      } catch (error) {
-        console.error("Suppression :", error);
-        showToast("Suppression refusée. Vérifie les règles Firestore.");
-        button.disabled = false;
-      }
-    });
-  });
 }
 
-// COMPTER LES OUVERTURES DES PDF
+docList.addEventListener("click", async event => {
+  const copyButton = event.target.closest("[data-copy]");
+  if(copyButton){
+    try{ await navigator.clipboard.writeText(copyButton.dataset.copy); showToast("Lien copié !"); }
+    catch{ showToast("Copie impossible sur cet appareil."); }
+    return;
+  }
+
+  const delButton = event.target.closest("[data-del]");
+  if(delButton){
+    if(!isAdmin()){ showToast("Accès administrateur nécessaire."); return; }
+    if(!confirm("Supprimer définitivement ce document et ses corrigés ?")) return;
+    delButton.disabled = true;
+    const id = delButton.dataset.del;
+    try{
+      await deleteDoc(doc(db,"ressources",id));
+      await Promise.allSettled([
+        deleteDoc(doc(db,"corriges",id)),
+        deleteDoc(doc(db,"td_corriges",id))
+      ]);
+      showToast("Document supprimé.");
+    }catch(error){
+      console.error("Suppression :",error);
+      showToast("Suppression refusée. Vérifie les règles Firestore.");
+      delButton.disabled = false;
+    }
+    return;
+  }
+
+  const tdLinkButton = event.target.closest("[data-td-link-action]");
+  if(tdLinkButton){
+    if(!isAdmin()){ showToast("Action réservée à l'administrateur."); return; }
+    const id = tdLinkButton.dataset.id;
+    const action = tdLinkButton.dataset.tdLinkAction;
+    const input = docList.querySelector(`[data-td-link="${id}"]`);
+    tdLinkButton.disabled = true;
+    try{
+      if(action === "remove"){
+        if(!confirm("Retirer le lien du TD de ce cours ? Le corrigé enregistré sera conservé en privé.")) return;
+        await updateDoc(doc(db,"ressources",id),{tdUrl:""});
+        showToast("Lien du TD retiré.");
+      }else{
+        const url = input.value.trim();
+        if(!validPdfUrl(url)){ showToast("Entre un lien PDF valide pour le TD."); return; }
+        await updateDoc(doc(db,"ressources",id),{tdUrl:url});
+        showToast("TD ajouté au cours !");
+      }
+      await render();
+    }catch(error){
+      console.error("Mise à jour du TD :",error);
+      showToast("Impossible de modifier ce TD. Vérifie les règles Firestore.");
+    }finally{ tdLinkButton.disabled = false; }
+    return;
+  }
+
+  const examButton = event.target.closest("[data-exam-action]");
+  if(examButton){
+    if(!isAdmin()){ showToast("Action réservée à l'administrateur."); return; }
+    const id = examButton.dataset.id, action = examButton.dataset.examAction;
+    const input = docList.querySelector(`[data-exam-correction-url="${id}"]`);
+    examButton.disabled = true;
+    try{
+      const ref = doc(db,"corriges",id);
+      if(action === "hide"){
+        await setDoc(ref,{published:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+        showToast("Corrigé masqué.");
+      }else{
+        const url = input.value.trim();
+        if(!validPdfUrl(url)){ showToast("Entre un lien PDF valide."); return; }
+        await setDoc(ref,{url,published:action === "publish",updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+        showToast(action === "publish" ? "Corrigé publié pour les étudiants !" : "Corrigé enregistré en privé.");
+      }
+      await render();
+    }catch(error){
+      console.error("Gestion du corrigé examen :",error);
+      showToast("Opération refusée. Vérifie les règles Firestore.");
+    }finally{ examButton.disabled = false; }
+    return;
+  }
+
+  const tdButton = event.target.closest("[data-td-action]");
+  if(tdButton){
+    if(!isAdmin()){ showToast("Action réservée à l'administrateur."); return; }
+    const id = tdButton.dataset.id, action = tdButton.dataset.tdAction;
+    const input = docList.querySelector(`[data-td-correction-url="${id}"]`);
+    tdButton.disabled = true;
+    try{
+      const ref = doc(db,"td_corriges",id);
+      if(action === "hide"){
+        await setDoc(ref,{published:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+        showToast("Corrigé du TD masqué.");
+      }else{
+        const url = input.value.trim();
+        if(!validPdfUrl(url)){ showToast("Entre un lien PDF valide pour le corrigé du TD."); return; }
+        const resource = docs.find(d => d.id === id);
+        if(!resource || !validPdfUrl(resource.tdUrl)){
+          showToast("Ajoute et enregistre d'abord le lien du TD.");
+          return;
+        }
+        await setDoc(ref,{url,published:action === "publish",updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+        showToast(action === "publish" ? "Corrigé du TD publié !" : "Corrigé du TD enregistré en privé.");
+      }
+      await render();
+    }catch(error){
+      console.error("Gestion du corrigé TD :",error);
+      showToast("Erreur de gestion du corrigé TD. Vérifie les règles Firestore.");
+    }finally{ tdButton.disabled = false; }
+  }
+});
+
+// Suivi des ouvertures PDF
 docList.addEventListener("click", async event => {
   const link = event.target.closest("[data-open-pdf]");
-  if (!link) return;
-
+  if(!link) return;
   event.preventDefault();
-
   const resourceId = link.dataset.openPdf;
   const pdfUrl = link.href;
-
-  const newWindow = window.open("about:blank", "_blank");
-
-  try {
-    await addDoc(collection(db, "statistiques"), {
-      resourceId,
-      createdAt: serverTimestamp()
-    });
-  } catch (error) {
-    console.error("Enregistrement de l'ouverture :", error);
-  }
-
-  if (newWindow && !newWindow.closed) {
-    newWindow.location.href = pdfUrl;
-  } else {
-    window.location.href = pdfUrl;
-  }
+  const newWindow = window.open("about:blank","_blank");
+  try{ await addDoc(collection(db,"statistiques"),{resourceId,createdAt:serverTimestamp()}); }
+  catch(error){ console.warn("Statistique non enregistrée :",error); }
+  if(newWindow && !newWindow.closed) newWindow.location.href = pdfUrl;
+  else window.location.href = pdfUrl;
 });
 
-// GESTION DES CORRIGES D'EXAMEN
-docList.addEventListener("click", async event => {
-  const button = event.target.closest("[data-correction-action]");
-  if (!button) return;
-
-  if (!isAdmin()) {
-    showToast("Action réservée à l'administrateur.");
-    return;
-  }
-
-  const id = button.dataset.id;
-  const action = button.dataset.correctionAction;
-  const input = docList.querySelector(`[data-correction-url="${id}"]`);
-  const correctionRef = doc(db, "corriges", id);
-
-  button.disabled = true;
-
-  try {
-    if (action === "hide") {
-      await setDoc(correctionRef, {
-        published:false,
-        updatedAt:serverTimestamp(),
-        updatedBy:currentUser.uid
-      }, { merge:true });
-
-      showToast("Corrigé masqué.");
-    } else {
-      const url = input.value.trim();
-
-      if (!validPdfUrl(url)) {
-        showToast("Entre un lien PDF valide.");
-        return;
-      }
-
-      await setDoc(correctionRef, {
-        url,
-        published:action === "publish",
-        updatedAt:serverTimestamp(),
-        updatedBy:currentUser.uid
-      }, { merge:true });
-
-      showToast(
-        action === "publish"
-          ? "Corrigé publié pour les étudiants !"
-          : "Corrigé enregistré en privé."
-      );
-    }
-
-    await render();
-
-  } catch (error) {
-    console.error("Gestion du corrigé :", error);
-    showToast("Opération refusée. Vérifie les règles Firestore.");
-  } finally {
-    button.disabled = false;
-  }
+// Écoute en direct des ressources
+const resourcesQuery = query(colRef,orderBy("createdAt","desc"));
+onSnapshot(resourcesQuery,snapshot => {
+  docs = snapshot.docs.map(item => ({id:item.id,...item.data()}));
+  render();
+},error => {
+  console.error("Firestore :",error);
+  $("resultsCount").textContent = "Erreur de synchronisation";
+  docList.innerHTML = '<div class="empty"><strong>Impossible de charger les ressources</strong>Vérifie les règles Firestore et ta connexion Internet.</div>';
 });
 
-// GESTION DES CORRIGES DE TD
-docList.addEventListener("click", async event => {
-  const button = event.target.closest("[data-td-action]");
-  if (!button) return;
-
-  if (!isAdmin()) {
-    showToast("Action réservée à l'administrateur.");
-    return;
-  }
-
-  const id = button.dataset.id;
-  const action = button.dataset.tdAction;
-  const input = docList.querySelector(`[data-td-correction-url="${id}"]`);
-  const ref = doc(db, "corriges", id);
-
-  button.disabled = true;
-
-  try {
-    if (action === "hide") {
-      await setDoc(ref, {
-        tdPublished:false,
-        updatedAt:serverTimestamp(),
-        updatedBy:currentUser.uid
-      }, { merge:true });
-
-      showToast("Corrigé du TD masqué.");
-    } else {
-      const url = input.value.trim();
-
-      if (!validPdfUrl(url)) {
-        showToast("Lien du corrigé du TD invalide.");
-        return;
-      }
-
-      await setDoc(ref, {
-        tdUrl:url,
-        tdPublished:action === "publish",
-        updatedAt:serverTimestamp(),
-        updatedBy:currentUser.uid
-      }, { merge:true });
-
-      showToast(
-        action === "publish"
-          ? "Corrigé du TD publié !"
-          : "Corrigé du TD enregistré en privé."
-      );
-    }
-
-    await render();
-
-  } catch (error) {
-    console.error("Gestion du corrigé TD :", error);
-    showToast("Erreur de gestion du corrigé TD.");
-  } finally {
-    button.disabled = false;
-  }
-});
-
-// SYNCHRONISATION FIRESTORE
-try {
-  const resourcesQuery = query(
-    colRef,
-    orderBy("createdAt", "desc")
-  );
-
-  onSnapshot(resourcesQuery, snapshot => {
-    docs = snapshot.docs.map(item => ({
-      id:item.id,
-      ...item.data()
-    }));
-
-    render();
-
-  }, error => {
-    console.error("Firestore :", error);
-
-    $("resultsCount").textContent = "Erreur de synchronisation";
-
-    docList.innerHTML =
-      '<div class="empty"><strong>Impossible de charger les ressources</strong>Vérifie les règles Firestore et ta connexion Internet.</div>';
-  });
-
-} catch (error) {
-  console.error(error);
-  showToast("Erreur de démarrage Firestore.");
-}
-
-// AUTHENTIFICATION
-onAuthStateChanged(auth, user => {
+// Authentification
+onAuthStateChanged(auth,user => {
   currentUser = user;
-
-  authBtn.textContent = user
-    ? (isAdmin() ? "Administrateur" : "Déconnexion")
-    : "Admin";
-
-  authBtn.classList.toggle("logged", isAdmin());
-
-  if (user && !isAdmin()) {
-    showToast("Ce compte n'a pas les droits administrateur.");
-  }
-
+  authBtn.textContent = user ? (isAdmin() ? "Administrateur" : "Déconnexion") : "Admin";
+  authBtn.classList.toggle("logged",isAdmin());
+  if(user && !isAdmin()) showToast("Ce compte n'a pas les droits administrateur.");
   render();
 });
-
-authBtn.addEventListener("click", async () => {
-  if (currentUser) {
-    try {
-      await signOut(auth);
-      showToast("Déconnexion réussie.");
-    } catch (error) {
-      console.error(error);
-      showToast("Impossible de se déconnecter.");
-    }
-  } else {
-    authModal.classList.add("open");
-  }
+authBtn.addEventListener("click",async()=>{
+  if(currentUser){
+    try{ await signOut(auth); showToast("Déconnexion réussie."); }
+    catch(error){ console.error(error); showToast("Impossible de se déconnecter."); }
+  }else authModal.classList.add("open");
 });
+function closeModal(modal){ modal.classList.remove("open"); }
+$("closeAuth").addEventListener("click",()=>closeModal(authModal));
+$("closeAuthX").addEventListener("click",()=>closeModal(authModal));
+$("closeAdd").addEventListener("click",()=>closeModal(addModal));
+$("closeAddX").addEventListener("click",()=>closeModal(addModal));
+[authModal,addModal].forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal) closeModal(modal);}));
 
-function closeModal(modal) {
-  modal.classList.remove("open");
-}
-
-$("closeAuth").addEventListener("click", () => closeModal(authModal));
-$("closeAuthX").addEventListener("click", () => closeModal(authModal));
-$("closeAdd").addEventListener("click", () => closeModal(addModal));
-$("closeAddX").addEventListener("click", () => closeModal(addModal));
-
-[authModal, addModal].forEach(modal => {
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeModal(modal);
-  });
-});
-
-// CONNEXION ADMINISTRATEUR
-$("authForm").addEventListener("submit", async event => {
+$("authForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
-  const email = $("authEmail").value.trim();
-  const password = $("authPass").value;
-  const submit = $("loginSubmit");
-
-  submit.disabled = true;
-  submit.textContent = "Connexion...";
-
-  try {
-    const result = await signInWithEmailAndPassword(auth, email, password);
-
-    if (result.user.uid !== ADMIN_UID) {
+  const email=$("authEmail").value.trim(),password=$("authPass").value,submit=$("loginSubmit");
+  submit.disabled=true;submit.textContent="Connexion...";
+  try{
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    if(result.user.uid!==ADMIN_UID){
       await signOut(auth);
       showToast("Ce compte n'est pas autorisé comme administrateur.");
       return;
     }
-
-    closeModal(authModal);
-    event.target.reset();
-    showToast("Connexion administrateur réussie.");
-
-  } catch (error) {
-    console.error("Connexion :", error);
-    showToast("Identifiants incorrects ou connexion impossible.");
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "Se connecter";
-  }
+    closeModal(authModal);event.target.reset();showToast("Connexion administrateur réussie.");
+  }catch(error){console.error("Connexion :",error);showToast("Identifiants incorrects ou connexion impossible.");}
+  finally{submit.disabled=false;submit.textContent="Se connecter";}
 });
 
-// OUVERTURE PUBLICATION
-$("openAddBtn").addEventListener("click", () => {
-  if (!isAdmin()) {
-    if (currentUser) {
-      showToast("Accès réservé à l'administrateur.");
-    } else {
-      authModal.classList.add("open");
-      showToast("Connecte-toi comme administrateur.");
-    }
+$("openAddBtn").addEventListener("click",()=>{
+  if(!isAdmin()){
+    if(currentUser) showToast("Accès réservé à l'administrateur.");
+    else{authModal.classList.add("open");showToast("Connecte-toi comme administrateur.");}
     return;
   }
-
   addModal.classList.add("open");
 });
 
-// PUBLICATION D'UN DOCUMENT
-$("addForm").addEventListener("submit", async event => {
+$("addForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
-  if (!isAdmin()) {
-    showToast("Connexion administrateur nécessaire.");
-    closeModal(addModal);
-    authModal.classList.add("open");
-    return;
-  }
-
-  const title = $("fTitle").value.trim();
-  const sub = $("fSub").value.trim();
-  const url = $("fUrl").value.trim();
-  const type = $("fType").value;
-  const correctionUrl = $("fCorrigeUrl").value.trim();
-  const tdUrl = $("fTdUrl").value.trim();
-  const tdCorrigeUrl = $("fTdCorrigeUrl").value.trim();
-  const year = Number($("fYear").value);
-
-  const submit = $("publishSubmit");
-
-  if (!title || !sub || !validPdfUrl(url)) {
-    showToast("Vérifie le titre, la précision et le lien PDF.");
-    return;
-  }
-
-  if (type === "examen" && correctionUrl && !validPdfUrl(correctionUrl)) {
-    showToast("Le lien du corrigé est invalide.");
-    return;
-  }
-
-  if (type === "cours" && tdUrl && !validPdfUrl(tdUrl)) {
-    showToast("Le lien du TD est invalide.");
-    return;
-  }
-
-  if (type === "cours" && tdCorrigeUrl && !validPdfUrl(tdCorrigeUrl)) {
-    showToast("Le lien du corrigé du TD est invalide.");
-    return;
-  }
-
-  if (type === "cours" && tdCorrigeUrl && !tdUrl) {
-    showToast("Ajoute d'abord le PDF du TD.");
-    return;
-  }
-
-  if (!Number.isInteger(year) || year < 2010 || year > 2035) {
-    showToast("Année invalide.");
-    return;
-  }
-
-  submit.disabled = true;
-  submit.textContent = "Publication...";
-
-  try {
-    const newResource = await addDoc(colRef, {
-      title,
-      type,
-      fac:$("fFac").value,
-      level:$("fLevel").value,
-      year,
-      sub,
-      url,
-      tdUrl: type === "cours" ? tdUrl : "",
-      createdAt:serverTimestamp(),
-      createdBy:currentUser.uid
+  if(!isAdmin()){showToast("Connexion administrateur nécessaire.");closeModal(addModal);authModal.classList.add("open");return;}
+  const title=$("fTitle").value.trim(),sub=$("fSub").value.trim(),url=$("fUrl").value.trim();
+  const type=$("fType").value,correctionUrl=$("fCorrigeUrl").value.trim();
+  const tdUrl=$("fTdUrl").value.trim(),tdCorrigeUrl=$("fTdCorrigeUrl").value.trim(),year=Number($("fYear").value);
+  const submit=$("publishSubmit");
+  if(!title||!sub||!validPdfUrl(url)){showToast("Vérifie le titre, la précision et le lien PDF.");return;}
+  if(type==="examen"&&correctionUrl&&!validPdfUrl(correctionUrl)){showToast("Le lien du corrigé est invalide.");return;}
+  if(type==="cours"&&tdUrl&&!validPdfUrl(tdUrl)){showToast("Le lien du TD est invalide.");return;}
+  if(type==="cours"&&tdCorrigeUrl&&!validPdfUrl(tdCorrigeUrl)){showToast("Le lien du corrigé du TD est invalide.");return;}
+  if(type==="cours"&&tdCorrigeUrl&&!tdUrl){showToast("Ajoute d'abord le PDF du TD.");return;}
+  if(!Number.isInteger(year)||year<2010||year>2035){showToast("Année invalide.");return;}
+  submit.disabled=true;submit.textContent="Publication...";
+  try{
+    const newResource=await addDoc(colRef,{
+      title,type,fac:$("fFac").value,level:$("fLevel").value,year,sub,url,
+      tdUrl:type==="cours"?tdUrl:"",
+      createdAt:serverTimestamp(),createdBy:currentUser.uid
     });
-
-    const correctionData = {};
-
-    if (type === "examen" && correctionUrl) {
-      correctionData.url = correctionUrl;
-      correctionData.published = false;
+    if(type==="examen"&&correctionUrl){
+      await setDoc(doc(db,"corriges",newResource.id),{
+        url:correctionUrl,published:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+      });
     }
-
-    if (type === "cours" && tdCorrigeUrl) {
-      correctionData.tdUrl = tdCorrigeUrl;
-      correctionData.tdPublished = false;
+    if(type==="cours"&&tdCorrigeUrl){
+      await setDoc(doc(db,"td_corriges",newResource.id),{
+        url:tdCorrigeUrl,published:false,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+      });
     }
-
-    if (Object.keys(correctionData).length > 0) {
-      await setDoc(doc(db, "corriges", newResource.id), {
-        ...correctionData,
-        updatedAt:serverTimestamp(),
-        updatedBy:currentUser.uid
-      }, { merge:true });
-    }
-
-    closeModal(addModal);
-    event.target.reset();
-
-    $("fYear").value = new Date().getFullYear();
-    updatePublicationFields();
-
+    closeModal(addModal);event.target.reset();$("fYear").value=new Date().getFullYear();updatePublicationFields();
     showToast("Document publié sur UDDM Archive !");
-
-  } catch (error) {
-    console.error("Publication :", error);
+  }catch(error){
+    console.error("Publication :",error);
     showToast("Erreur de publication. Vérifie les règles Firestore.");
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "Publier";
-  }
+  }finally{submit.disabled=false;submit.textContent="Publier";}
 });
 
-// FILTRES PAR FACULTÉ
-document.querySelectorAll(".chip").forEach(chip => {
-  chip.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach(item => {
-      item.classList.remove("active");
-    });
+// Filtres
+document.querySelectorAll(".chip").forEach(chip=>chip.addEventListener("click",()=>{
+  document.querySelectorAll(".chip").forEach(item=>item.classList.remove("active"));
+  chip.classList.add("active");activeFac=chip.dataset.fac;render();
+}));
+document.querySelectorAll(".nav-btn[data-type]").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".nav-btn[data-type]").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");activeType=button.dataset.type;render();
+}));
+searchInput.addEventListener("input",render);
+levelFilter.addEventListener("change",event=>{activeLevel=event.target.value;render();});
 
-    chip.classList.add("active");
-    activeFac = chip.dataset.fac;
-    render();
-  });
-});
-
-// NAVIGATION PAR TYPE
-document.querySelectorAll(".nav-btn[data-type]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-btn[data-type]").forEach(item => {
-      item.classList.remove("active");
-    });
-
-    button.classList.add("active");
-    activeType = button.dataset.type;
-    render();
-  });
-});
-
-searchInput.addEventListener("input", render);
-
-levelFilter.addEventListener("change", event => {
-  activeLevel = event.target.value;
-  render();
-});
-
-// SERVICE WORKER
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
-    try {
-      await navigator.serviceWorker.register("./sw.js");
-      console.log("Service Worker enregistré.");
-    } catch (error) {
-      console.error("Service Worker :", error);
-    }
+// Service Worker
+if("serviceWorker" in navigator){
+  window.addEventListener("load",async()=>{
+    try{await navigator.serviceWorker.register("./sw.js");console.log("Service Worker enregistré.");}
+    catch(error){console.error("Service Worker :",error);}
   });
 }
 </script>
-
 </body>
 </html>
